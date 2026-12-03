@@ -1,0 +1,346 @@
+/* ==============================
+   よく使う色（ここを変えると、全体の色が変わる）
+   ============================== */
+:root {
+  --color-main: #1f5f8b;       /* ボタンや見出しの色 */
+  --color-main-dark: #174a6d;  /* ボタンにマウスをのせたときの色 */
+  --color-text: #22303c;       /* 文字の色 */
+  --color-sub: #5b6b79;        /* 補足の文字の色 */
+  --color-line: #8795a1;       /* 入力欄の枠の色 */
+  --color-line-light: #d5dde4; /* 一覧の線の色 */
+  --color-bg: #f2f5f8;         /* 画面の背景の色 */
+  --color-error: #b3261e;      /* エラーの色 */
+  --color-success: #1b6e3c;    /* うまくいったときの色 */
+}
+
+/* ==============================
+   全体
+   ============================== */
+* {
+  box-sizing: border-box; /* 余白と枠線を、幅の中に含める */
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+  line-height: 1.6;
+}
+
+/* ==============================
+   画面の上の部分
+   ============================== */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px;
+  background: var(--color-main);
+  color: #fff;
+}
+
+.header__title {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+/* ==============================
+   メニュー
+   ============================== */
+.nav {
+  position: sticky; /* 下に動かしても、メニューが画面の上に残る */
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+.nav__link {
+  display: flex;
+  flex: 1; /* 4つのメニューを同じ幅にする */
+  flex-direction: column;
+  align-items: center;
+  max-width: 160px;
+  padding: 8px 4px;
+  color: var(--color-main);
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.nav__link:hover {
+  background: var(--color-bg);
+}
+
+/* ==============================
+   カード（機能ごとの白い枠）
+   ============================== */
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.card {
+  min-width: 0; /* 長い文字が入っても、カードが横に広がらないようにする */
+  padding: 20px 16px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  scroll-margin-top: 80px; /* メニューで移動したとき、見出しがメニューに隠れないようにする */
+}
+
+.card__title {
+  margin: 0 0 16px;
+  color: var(--color-main);
+  font-size: 1.1rem;
+}
+
+.card__title--alert {
+  color: var(--color-error);
+}
+
+/* ==============================
+   一覧の表（スマホでは、1件ずつ縦に並べる）
+   ============================== */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* スマホでは見出しの行を隠し、代わりに各項目の左に見出しを出す */
+.table thead {
+  display: none;
+}
+
+.table tr,
+.table td {
+  display: block;
+}
+
+.table tbody tr {
+  padding: 12px 0;
+  border-top: 1px solid var(--color-line-light);
+}
+
+.table td {
+  display: flex;
+  gap: 12px;
+  padding: 2px 0;
+  overflow-wrap: anywhere; /* 長い名前でも、はみ出さずに折り返す */
+}
+
+/* data-label は、script.js が付ける見出しの文字 */
+.table td::before {
+  content: attr(data-label);
+  flex: 0 0 7em;
+  color: var(--color-sub);
+}
+
+.table .table__button-cell {
+  margin-top: 8px;
+}
+
+/* ボタンのところには、見出しを出さない */
+.table .table__button-cell::before {
+  display: none;
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-sub);
+}
+
+/* ==============================
+   入力欄
+   ============================== */
+.field {
+  margin-bottom: 16px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: bold;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 48px; /* スマホの指でも押しやすい高さ */
+  padding: 8px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 16px; /* 16pxより小さいと、iPhoneで入力時に画面が拡大される */
+}
+
+.field input::placeholder {
+  color: var(--color-sub);
+}
+
+/* 入力が足りない欄は、枠を赤くする */
+.field [aria-invalid="true"] {
+  border: 2px solid var(--color-error);
+}
+
+/* 今選んでいる欄やボタンを、分かりやすくする */
+.field input:focus-visible,
+.field select:focus-visible,
+.button:focus-visible,
+.nav__link:focus-visible {
+  outline: 3px solid #8ec5ea;
+  outline-offset: 1px;
+}
+
+.field__error {
+  margin: 4px 0 0;
+  color: var(--color-error);
+  font-size: 0.9rem;
+}
+
+/* メッセージがないときは、場所を取らないようにする */
+.field__error:empty,
+.message:empty {
+  display: none;
+}
+
+/* ==============================
+   ボタン
+   ============================== */
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--color-main);
+  border-radius: 8px;
+  background: var(--color-main);
+  color: #fff;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--color-main-dark);
+}
+
+/* 目立たせすぎないボタン（「返却」「やめる」） */
+.button--sub {
+  background: #fff;
+  color: var(--color-main);
+}
+
+.button--sub:hover {
+  background: var(--color-bg);
+}
+
+/* ==============================
+   結果のメッセージ
+   ============================== */
+.message {
+  margin: 16px 0;
+  padding: 10px 12px;
+  border-left: 4px solid;
+  border-radius: 4px;
+  background: var(--color-bg);
+  overflow-wrap: anywhere;
+}
+
+.message:last-child {
+  margin-bottom: 0;
+}
+
+.message--success {
+  color: var(--color-success);
+}
+
+.message--error {
+  color: var(--color-error);
+}
+
+/* ==============================
+   返却を記録する小さな画面
+   ============================== */
+.dialog {
+  width: calc(100% - 32px);
+  max-width: 420px;
+  padding: 20px 16px;
+  border: none;
+  border-radius: 12px;
+  color: var(--color-text);
+}
+
+/* 小さな画面のうしろを暗くする */
+.dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.dialog__target {
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+}
+
+.dialog__buttons {
+  display: flex;
+  gap: 12px;
+}
+
+/* ==============================
+   画面が広いとき（パソコンなど）
+   ============================== */
+@media (min-width: 720px) {
+  /* 入力のカードは、横に2つ並べる */
+  .main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    padding: 24px;
+  }
+
+  /* 一覧のカードは、横幅いっぱいに広げる */
+  .card--wide {
+    grid-column: 1 / -1;
+  }
+
+  /* 一覧を、ふつうの表の形に戻す */
+  .table thead {
+    display: table-header-group;
+  }
+
+  .table tr {
+    display: table-row;
+  }
+
+  .table th,
+  .table td {
+    display: table-cell;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--color-line-light);
+    text-align: left;
+  }
+
+  .table th {
+    color: var(--color-sub);
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  .table td::before {
+    display: none;
+  }
+
+  .table .table__button-cell {
+    width: 120px;
+  }
+}

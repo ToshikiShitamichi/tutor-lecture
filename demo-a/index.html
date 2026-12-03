@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <!-- スマホでも、画面の幅に合わせて表示するための設定 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>備品管理アプリ</title>
+
+  <!-- アイコン用のフォント（Material Symbols） -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block">
+  <!-- このアプリの見た目 -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== 画面の上の部分 ===== -->
+  <header class="header">
+    <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
+    <h1 class="header__title">備品管理アプリ</h1>
+  </header>
+
+  <!-- ===== メニュー（押すと、同じページの中のその場所に移動する） ===== -->
+  <nav class="nav" aria-label="メニュー">
+    <a class="nav__link" href="#loan-list-section">
+      <span class="material-symbols-outlined" aria-hidden="true">list_alt</span>
+      貸出一覧
+    </a>
+    <a class="nav__link" href="#overdue-section">
+      <span class="material-symbols-outlined" aria-hidden="true">event_busy</span>
+      期限切れ
+    </a>
+    <a class="nav__link" href="#loan-section">
+      <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>
+      貸し出し
+    </a>
+    <a class="nav__link" href="#item-section">
+      <span class="material-symbols-outlined" aria-hidden="true">add</span>
+      備品登録
+    </a>
+  </nav>
+
+  <main class="main">
+
+    <!-- ===== 機能4：今だれが何を持っているかを貸出一覧で表示する ===== -->
+    <section class="card card--wide" id="loan-list-section">
+      <h2 class="card__title">貸出一覧（今だれが何を持っているか）</h2>
+
+      <!-- 返却を記録した結果が表示される場所 -->
+      <p class="message" role="status"></p>
+
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">備品</th>
+            <th scope="col">借りている人</th>
+            <th scope="col">借りた日</th>
+            <th scope="col">返却予定日</th>
+            <th scope="col">返却</th>
+          </tr>
+        </thead>
+        <!-- 中の行は、貸し出しの記録をもとに script.js が作る -->
+        <tbody id="loan-list"></tbody>
+      </table>
+
+      <!-- 一覧が空のときに表示する文 -->
+      <p class="empty" id="loan-list-empty">今、貸し出している備品はありません。</p>
+    </section>
+
+    <!-- ===== 機能6：返却予定日を過ぎても返却が記録されていない備品を一覧で表示する ===== -->
+    <section class="card card--wide" id="overdue-section">
+      <h2 class="card__title card__title--alert">返却予定日を過ぎた備品</h2>
+
+      <!-- 返却を記録した結果が表示される場所 -->
+      <p class="message" role="status"></p>
+
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">備品</th>
+            <th scope="col">借りている人</th>
+            <th scope="col">借りた日</th>
+            <th scope="col">返却予定日</th>
+            <th scope="col">返却</th>
+          </tr>
+        </thead>
+        <tbody id="overdue-list"></tbody>
+      </table>
+
+      <p class="empty" id="overdue-list-empty">返却予定日を過ぎた備品はありません。</p>
+    </section>
+
+    <!-- ===== 機能2・3：貸し出しを記録する（空のままでは記録できない） ===== -->
+    <section class="card" id="loan-section">
+      <h2 class="card__title">貸し出しを記録する</h2>
+
+      <!-- novalidate：ブラウザの標準のチェックを止めて、script.js でチェックするための指定 -->
+      <form id="loan-form" novalidate>
+        <div class="field">
+          <label for="loan-item">備品</label>
+          <!-- 中の選択肢は、登録した備品をもとに script.js が作る -->
+          <select id="loan-item" aria-describedby="loan-item-error"></select>
+          <!-- 入力が足りないときのメッセージが入る場所 -->
+          <p class="field__error" id="loan-item-error"></p>
+        </div>
+
+        <div class="field">
+          <label for="borrower-name">借りる人の名前</label>
+          <input type="text" id="borrower-name" placeholder="例：山田 太郎" autocomplete="off" aria-describedby="borrower-name-error">
+          <p class="field__error" id="borrower-name-error"></p>
+        </div>
+
+        <!-- max：年が5けたになる打ち間違いを防ぐための指定 -->
+        <div class="field">
+          <label for="borrowed-date">借りた日</label>
+          <input type="date" id="borrowed-date" max="9999-12-31" aria-describedby="borrowed-date-error">
+          <p class="field__error" id="borrowed-date-error"></p>
+        </div>
+
+        <div class="field">
+          <label for="due-date">返却予定日</label>
+          <input type="date" id="due-date" max="9999-12-31" aria-describedby="due-date-error">
+          <p class="field__error" id="due-date-error"></p>
+        </div>
+
+        <button type="submit" class="button">
+          <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>
+          記録する
+        </button>
+      </form>
+
+      <!-- 記録の結果が表示される場所 -->
+      <p class="message" id="loan-message" role="status"></p>
+    </section>
+
+    <!-- ===== 機能1：備品を登録する ===== -->
+    <section class="card" id="item-section">
+      <h2 class="card__title">備品を登録する</h2>
+
+      <form id="item-form" novalidate>
+        <div class="field">
+          <label for="item-name">備品の名前</label>
+          <input type="text" id="item-name" placeholder="例：プロジェクター1" autocomplete="off" aria-describedby="item-name-error">
+          <p class="field__error" id="item-name-error"></p>
+        </div>
+
+        <button type="submit" class="button">
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+          登録する
+        </button>
+      </form>
+
+      <!-- 登録の結果が表示される場所 -->
+      <p class="message" id="item-message" role="status"></p>
+    </section>
+
+  </main>
+
+  <!-- ===== 機能5：備品が返ってきたことを、返却日で記録する ===== -->
+  <!-- 一覧の「返却」ボタンを押すと、この小さな画面が開く -->
+  <dialog class="dialog" id="return-dialog" aria-labelledby="return-dialog-title">
+    <h2 class="card__title" id="return-dialog-title">返却を記録する</h2>
+
+    <!-- どの備品の返却かを表示する場所 -->
+    <p class="dialog__target" id="return-target"></p>
+
+    <form id="return-form" novalidate>
+      <div class="field">
+        <label for="returned-date">返却日</label>
+        <input type="date" id="returned-date" max="9999-12-31" aria-describedby="returned-date-error">
+        <p class="field__error" id="returned-date-error"></p>
+      </div>
+
+      <div class="dialog__buttons">
+        <button type="button" class="button button--sub" id="return-cancel">やめる</button>
+        <button type="submit" class="button">
+          <span class="material-symbols-outlined" aria-hidden="true">check</span>
+          記録する
+        </button>
+      </div>
+    </form>
+
+    <!-- 保存できなかったときのメッセージが表示される場所 -->
+    <p class="message" id="return-message" role="status"></p>
+  </dialog>
+
+  <!-- jQuery 4.0.0 をCDNから読み込む（integrity：ファイルが書き換えられていないかを確かめる値） -->
+  <script src="https://code.jquery.com/jquery-4.0.0.min.js" integrity="sha256-OaVG6prZf4v69dPg6PhVattBXkcOWQB62pdZ3ORyrao=" crossorigin="anonymous"></script>
+  <!-- このアプリの動き（jQueryを使うので、jQueryのあとに読み込む） -->
+  <script src="js/script.js"></script>
+</body>
+</html>
